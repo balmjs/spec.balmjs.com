@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
+
 Sitemap: https://spec.balmjs.com/sitemap.xml

@@ -1,0 +1,1049 @@
+# BalmJS Spec — Full Knowledge Base (PageSpec & SpecLoop)
+
+> Canonical Portal: https://spec.balmjs.com/
+> Chinese Portal: https://spec.balmjs.com/zh/
+> Deployment Guide: https://spec.balmjs.com/docs
+> Privacy Policy: https://spec.balmjs.com/privacy
+> Live Sandbox: https://loop.balmjs.com
+
+## English Documentation & Product Specification
+
+### PageSpec (v1.3 · MIT) — Browser Extension for Cursor, Claude Code, Windsurf & Codex
+Zero-backend, zero-token extraction inside your browser session: captures PRDs & prototypes (Tencent Docs, Feishu, Confluence, Notion, Axure Cloud, Pixso, Modao, Mockplus RP), design platforms (Figma, Zeplin, Sketch, MasterGo, Lanhu, Mockplus, Pixso), and Swagger/OpenAPI straight into <project>/specs/{prd,design,api,qa}.
+- Cross-frame PRD/prototype notes + multi-platform HD design & SVG capture
+- Selective OpenAPI endpoint picker with $ref schema flattening
+- Automatic incremental .diff.md & visual section trimmer
+- **PRD & Prototype Dual-Track Extraction**: Pierces nested iframes across Tencent Docs, Feishu, Confluence, Notion, Axure Cloud, Pixso, and Modao—capturing structured Markdown, prototype notes, and crisp visual snapshots locally.
+- **Multi-Platform Lossless Design Capture**: Covers Figma, Zeplin, Sketch, MasterGo, Lanhu, Mockplus, and Pixso—stripping CDN resize params, preserving SVG assets, and capturing WebGL boards cleanly without OAuth or API tokens.
+- **Incremental Spec Diff**: Computes section and line diffs before overwriting updated specs, emitting <name>.diff.md with a ready-to-paste AI delta prompt.
+- **Selective Swagger Slicing**: Filters hundreds of OpenAPI endpoints down to the exact routes needed for your task, cutting 90% of context window noise.
+
+### SpecLoop (v1.3 · MIT) — PM · UI · DEV · QA · Auto-Release Closed-Loop Platform
+Closes the "only devs use AI" gap across PM, UI, DEV, QA & Ops: streaming AI PRD authoring, dual-track design assets (PageSpec sync or direct PNG/JPG/SVG uploads + multimodal vision audit), multi-repo branch handoff, 100% QA gating, 7-platform IM bots, Stage 5 outbound deploy triggers, and inbound release webhooks—running identically on Cloudflare Workers or Docker SQLite.
+- Dual-track Stage 2 design hub: PageSpec sync + direct PNG/JPG/SVG uploads & AI vision audit
+- Agile vs. Compliance (strict dev/QA separation of duties) + vendor-neutral LLM router with PII masking
+- 100% QA checklist gate, live PageSpec viewport bug packs & zero-black-box release webhooks
+- **5-Stage Role Closed Loop**: Connects PM gap-probed PRDs, designer direct PNG/JPG/SVG uploads & AI vision audits, multi-repo dev handoffs, 100% QA verification, and automated branch release.
+- **Dual-Runtime Architecture**: Deploy free on Cloudflare Workers + D1 + R2, or run inside air-gapped corporate servers via a single Docker SQLite container.
+- **7-Platform IM & Release Webhooks**: Native notifications for Feishu, WeCom, DingTalk, Slack, Discord, Telegram, and Generic JSON Webhook with SSRF protection, Stage 5 outbound deploy triggers, and dual-tier inbound release webhooks.
+- **Agile & Compliance Gates**: Switch per project between fast Agile sprints and strict Separation of Duties (DEV cannot self-approve QA), with immutable audit trails.
+
+### Deployment & Release Automation Guide
+Deploy SpecLoop on your own servers with Docker Compose (recommended official GHCR multi-arch image), at zero server cost on Cloudflare Workers, or directly on no-Docker Linux hosts with Node.js + systemd—and wire PageSpec + dual-tier release webhooks in minutes.
+
+#### 01 · SOLO & CLIENT — Install PageSpec & Bind Your Local specs/ Directory
+PageSpec works 100% locally out of the box—no server or account required to extract PRDs, prototypes (Axure Cloud, Pixso, Modao, Mockplus RP), online design boards (Figma, Zeplin, Sketch, Lanhu, Mockplus, MasterGo, Pixso), or OpenAPI specs. Inside SpecLoop, designers can also upload PNG / JPG / SVG assets directly.
+
+##### Install from Browser Store or Offline Release
+Install **PageSpec** in one click from the [Chrome Web Store](https://chromewebstore.google.com/detail/pagespec-%E2%80%94-web-prd-design/bbfpjmdgmgdgiobkfbnnidjbgnbfaeco) (Chrome / Edge / Brave and Chromium browsers) or [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/page-spec/). For offline intranet workstations, download the pre-built release package from [GitHub Releases](https://github.com/balmjs/page-spec/releases) (**Linux / macOS / Windows**), unzip `page-spec-<version>-chrome.zip` into a permanent local folder, open `chrome://extensions/` (or `edge://extensions/`), enable **Developer mode**, and click **Load unpacked**.
+> TIP: Prefer one-click store installation for automatic updates. For offline **Firefox** testing, unzip `page-spec-<version>-firefox.zip` and load `manifest.json` via `about:debugging#/runtime/this-firefox` (note that temporary add-ons unload on browser restart).
+
+##### Bind Project Root & Feed Your AI Coding Agent
+Select your local repository root once. PageSpec organizes extractions into `specs/{prd,design,api,qa}` with co-located relative image assets—ready for `@specs` references in Cursor, Claude Code, Windsurf, or Codex.
+**specs/ directory layout**
+```
+<project-root>/specs/
+  ├── prd/UserAuth.md
+  ├── design/UserAuth.md (+ ./assets/UserAuth/design-001.png)
+  ├── api/UserAuth.md
+  └── qa/UserAuth-bugs.md   # optional pull from SpecLoop
+```
+
+##### Terminal CLI (pnpm pull) & Read-Only MCP Server
+For headless terminals or IDE agents (**Claude Code**, **Cursor**, **Codex**) across **Linux / macOS / Windows**, use SpecLoop’s zero-dependency Node.js (`>= 20`) scripts. Sign in to SpecLoop and visit `https://<your-specloop-domain>/auth/extension-connect` to issue a Personal Access Token (`slp_...`), or click **CLI / MCP** inside any task’s Stage 3 panel to copy a pre-filled command.
+**Option A · Terminal CLI pull (run inside your target repo)**
+```bash
+SPECLOOP_URL=https://specloop.example.com \
+SPECLOOP_TOKEN=slp_your_token \
+  node /path/to/spec-loop/scripts/specloop-pull.mjs TASK-2026-1001 --out ./specs --qa-failures
+```
+**Option B · Read-only stdio MCP server (Claude Code / Cursor / Codex)**
+```
+{
+  "mcpServers": {
+    "specloop": {
+      "command": "node",
+      "args": ["/path/to/spec-loop/scripts/specloop-mcp.mjs"],
+      "env": {
+        "SPECLOOP_URL": "https://specloop.example.com",
+        "SPECLOOP_TOKEN": "slp_your_token"
+      }
+    }
+  }
+}
+```
+
+#### 02 · DOCKER SELF-HOSTED (RECOMMENDED) — Docker Compose Self-Hosted Production Setup
+Recommended for SMBs and enterprise teams keeping PRDs, design artboards, intranet SMTP login codes, and private Ollama/vLLM gateways strictly on-premise. Official GHCR multi-arch images (linux/amd64 + linux/arm64) deploy with zero source code.
+
+##### Choose Launch Mode & Start Container
+Use the **pre-built GHCR image** for zero-source 2-minute setup (also directly importable into `1Panel`, `Coolify`, or `Portainer`), or build locally from source for custom forks. Need intranet SMTP, private webhooks, or model allowlists? See [06 · Full 27-Var Reference →](#env-reference).
+###### Official GHCR Image (Recommended)
+> WARNING: Linux hosts must set `./data` ownership to `1000:1000` (the non-root `node` user inside the container) before starting, otherwise SQLite fails with `EACCES`.
+**1 · Create directory & download Compose templates**
+```bash
+mkdir -p /opt/spec-loop/data/uploads && cd /opt/spec-loop
+chown -R 1000:1000 ./data
+
+curl -fsSL https://raw.githubusercontent.com/balmjs/spec-loop/main/docker-compose.ghcr.yml -o docker-compose.yml
+curl -fsSL https://raw.githubusercontent.com/balmjs/spec-loop/main/.env.example -o .env
+```
+**2 · Edit required keys in .env**
+```dotenv
+APP_BASE_URL=https://specloop.example.com
+AUTH_JWT_SECRET=<generate-via-openssl-rand-hex-32>
+AUTH_EMAIL_FROM="SpecLoop <noreply@auth.example.com>"
+AUTH_ALLOWED_EMAILS=@example.com
+ADMIN_GRANTS=admin@example.com
+
+MAIL_PROVIDER=resend
+RESEND_API_KEY=<re_your_api_key>
+
+LLM_BASE_URL=https://api.openai.com/v1
+LLM_API_KEY=<sk_your_api_key>
+LLM_DEFAULT_MODEL=gpt-4o-mini
+```
+**3 · Pull image, launch & verify health**
+```bash
+docker compose pull
+docker compose up -d
+curl -fsS http://127.0.0.1:3000/api/v1/health
+```
+###### Build from Source
+> TIP: If your server has `<= 1 GB` RAM, enable a `2 GB` swap file before running `--build` so compiling `better-sqlite3` and BalmJS 6 does not OOM.
+**1 · Clone repo & prepare .env + permissions**
+```bash
+git clone https://github.com/balmjs/spec-loop.git /opt/spec-loop
+cd /opt/spec-loop && cp .env.example .env
+mkdir -p ./data/uploads && chown -R 1000:1000 ./data
+```
+**2 · Build image, start & verify health**
+```bash
+docker compose up -d --build
+curl -fsS http://127.0.0.1:3000/api/v1/health
+```
+
+##### Expose Over HTTPS
+The Compose template binds strictly to `127.0.0.1:3000` so plaintext traffic is never exposed publicly. Pick your preferred HTTPS entry:
+###### Cloudflare Tunnel (Zero Open Ports)
+In **Cloudflare Zero Trust**, map your public hostname (e.g. `specloop.example.com`) to `http://127.0.0.1:3000` (or `http://specloop-app:3000` if `cloudflared` shares the same Docker network). No host firewall port `3000` needs to be opened.
+> TIP: Make sure `APP_BASE_URL` in `.env` uses the exact `https://` Tunnel domain so `Secure` HttpOnly cookies and Magic Links work seamlessly.
+###### Nginx Reverse Proxy
+Terminate HTTPS in Nginx (required for browser File System Access local `specs/` sync), allow `50m` uploads for high-res design artboards, and raise `proxy_read_timeout` to `300s` for AI vision audits.
+**nginx.conf**
+```nginx
+client_max_body_size 50m;
+
+location / {
+  proxy_pass http://127.0.0.1:3000;
+  proxy_http_version 1.1;
+  proxy_set_header Host $host;
+  proxy_set_header X-Real-IP $remote_addr;
+  proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+  proxy_set_header X-Forwarded-Proto $scheme;
+  proxy_buffering off;
+  proxy_cache off;
+  proxy_read_timeout 300s;
+}
+```
+
+##### Zero-Downtime Upgrade & SQLite Backup
+The container automatically runs idempotent `schema.sql` and incremental column checks on startup—zero manual SQL migrations required. Always back up SQLite before major releases.
+###### GHCR Image Upgrade (Recommended)
+> WARNING: Use `&&` (not single `&`) so `up -d` runs after `pull` finishes. If fronted by Cloudflare with a `Cache Everything` rule (`cf-cache-status: HIT` on `/`), bypass cache for `index.html` or run **Purge Everything** after upgrading.
+**Backup SQLite, pull new image, recreate & verify version**
+```bash
+cd /opt/spec-loop
+# Optional hot backup (requires sqlite3 CLI on host)
+sqlite3 ./data/specloop.db ".backup './data/specloop.bak-$(date +%F-%H%M).db'"
+docker compose pull && docker compose up -d
+docker exec specloop-app node -p "require('./package.json').version"
+docker image prune -f
+```
+###### Source Build Upgrade
+> TIP: To pin a specific release tag instead of tracking `main`, run `git fetch --tags && git checkout v1.3.0` before rebuilding.
+**Backup SQLite, pull source, rebuild image & verify version**
+```bash
+cd /opt/spec-loop
+# Optional hot backup (requires sqlite3 CLI on host)
+sqlite3 ./data/specloop.db ".backup './data/specloop.bak-$(date +%F-%H%M).db'"
+git pull
+docker compose up -d --build
+docker exec specloop-app node -p "require('./package.json').version"
+docker image prune -f
+```
+
+#### 03 · ZERO-COST EDGE — Cloudflare Workers + D1 + R2 Full-Stack Deployment
+Ideal for solo developers and early-stage teams: serve both BalmJS 6 static assets (excluded from Worker request quotas) and the Hono /api/v1/* backend under one custom domain at $0/month idle server cost.
+
+##### Authenticate Wrangler & Provision D1 + R2
+Requires a local workstation (**Linux / macOS / Windows**) with `Node.js >= 20` (`22` recommended) and `pnpm >= 9`. Clone the repository, sign in to Wrangler, and create your D1 database and R2 bucket.
+> WARNING: Open **R2 Object Storage** in the Cloudflare Dashboard and click **Enable R2** once (free tier) before running `wrangler r2 bucket create`.
+**1 · Clone, install & authenticate**
+```bash
+git clone https://github.com/balmjs/spec-loop.git && cd spec-loop
+pnpm install --frozen-lockfile
+npx wrangler login
+```
+**2 · Create D1 database & R2 bucket**
+```bash
+npx wrangler d1 create specloop-db
+npx wrangler r2 bucket create specloop-assets
+```
+
+##### Update wrangler.toml & Initialize D1 Schema
+Paste the `database_id` from the previous step into `wrangler.toml`, align `APP_BASE_URL` with your exact `https://` domain, then apply `schema.sql` once. See [06 · Full 27-Var Reference →](#env-reference) for all optional flags.
+**wrangler.toml**
+```toml
+[[d1_databases]]
+binding = "DB"
+database_name = "specloop-db"
+database_id = "<replace-with-d1-database-id>"
+
+[vars]
+APP_BASE_URL = "https://specloop.example.com"
+AUTH_EMAIL_FROM = "SpecLoop <noreply@auth.example.com>"
+ADMIN_GRANTS = "admin@example.com"
+LLM_BASE_URL = "https://api.openai.com/v1"
+LLM_DEFAULT_MODEL = "gpt-4o-mini"
+```
+**Apply remote D1 schema**
+```bash
+npx wrangler d1 execute specloop-db --remote --file=./server/db/schema.sql
+```
+
+##### Set Encrypted Secrets & Deploy
+Store JWT, Resend, and LLM secrets securely via `wrangler secret put`, then run `pnpm cf:deploy` to build and publish.
+**1 · Write encrypted secrets**
+```bash
+openssl rand -hex 32 | npx wrangler secret put AUTH_JWT_SECRET
+npx wrangler secret put RESEND_API_KEY
+npx wrangler secret put LLM_API_KEY
+```
+**2 · Build & deploy Worker**
+```bash
+pnpm cf:deploy
+curl -fsS https://specloop.example.com/api/v1/health
+```
+
+##### Upgrade Existing Workers & Remote D1
+When upgrading across releases, preserve your local `wrangler.toml`, apply **all** new additive D1 migrations added since your current version in numerical order (`001`: pre-`v1.0.0`, `002`: `v1.0.0 -> v1.1.0`, `003`: `v1.1.0 -> v1.2.0`, `004`: `v1.2.0 -> v1.3.0`) **before** deploying so the rollout stays zero-downtime.
+> WARNING: Never re-run an already-applied migration file (SQLite throws a duplicate-column error), and always pass `--remote`. Multi-version jumps (e.g. `v1.0.0 -> v1.3.0`) must apply every intermediate file (`002`, `003`, then `004`). `v1.1.0+` / `v1.2.0+` / `v1.3.0+` also include zero-overhead lazy D1 schema self-healing as a fallback.
+**1 · Preserve wrangler.toml, pull code & install deps**
+```bash
+git stash push -m "local wrangler.toml" wrangler.toml
+git pull
+# Deploying from an unsynced fork? Pull directly from upstream:
+# git pull https://github.com/balmjs/spec-loop.git v1.3.0
+git stash pop
+pnpm install --frozen-lockfile
+```
+**2 · Apply new remote D1 migrations sequentially & redeploy**
+```bash
+# Example: jumping from v1.0.0 -> v1.3.0 requires 002, 003, and 004
+npx wrangler d1 execute specloop-db --remote --file=./server/db/migrations/002_enhance_notifications.sql
+npx wrangler d1 execute specloop-db --remote --file=./server/db/migrations/003_user_directory.sql
+npx wrangler d1 execute specloop-db --remote --file=./server/db/migrations/004_workflow_closed_loop.sql
+
+pnpm cf:deploy
+curl -fsS https://specloop.example.com/api/v1/health
+```
+
+#### 04 · NODE.JS + SYSTEMD — Source Build & Linux systemd Deployment (No-Docker Hosts)
+For restricted intranet Linux VMs without Docker. Uses native Linux systemd as a single-process supervisor—zero third-party daemon dependencies and avoids multi-process SQLite WAL locking.
+
+##### Create System User, Build & Migrate SQLite
+Requires `Node.js >= 20` (`22` recommended), `pnpm >= 9` (`pnpm@12` recommended), and C++ build tools (`build-essential` + `python3`) for `better-sqlite3`. Edit `.env` (see [06 · Full 27-Var Reference →](#env-reference)) before running `pnpm db:migrate`.
+**1 · Prepare non-login user & source directory**
+```bash
+useradd --system --no-create-home --shell /usr/sbin/nologin specloop
+git clone https://github.com/balmjs/spec-loop.git /opt/spec-loop
+cd /opt/spec-loop && cp .env.example .env
+```
+**2 · Build, initialize SQLite & set ownership**
+```bash
+pnpm install --frozen-lockfile
+pnpm build
+pnpm db:migrate
+mkdir -p ./data/uploads && chown -R specloop:specloop /opt/spec-loop
+```
+
+##### Register specloop.service & Start Daemon
+Create the `systemd` unit file below. `Environment=` locks production variables while `node-entry.js` auto-loads remaining secrets from `WorkingDirectory/.env`.
+> WARNING: Block direct external access to port `3000` in your host firewall and expose SpecLoop strictly behind **Cloudflare Tunnel** or **HTTPS Nginx** (Section 02).
+**/etc/systemd/system/specloop.service**
+```ini
+[Unit]
+Description=SpecLoop AI Delivery Platform
+After=network-online.target
+
+[Service]
+Type=simple
+User=specloop
+Group=specloop
+WorkingDirectory=/opt/spec-loop
+Environment=NODE_ENV=production
+Environment=RUNTIME=node
+Environment=PORT=3000
+Environment=DATA_DIR=/opt/spec-loop/data
+ExecStart=/usr/bin/node dist-server/node-entry.js
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target
+```
+**Enable service & verify health**
+```bash
+systemctl daemon-reload
+systemctl enable --now specloop
+curl -fsS http://127.0.0.1:3000/api/v1/health
+```
+
+##### Upgrade a systemd Deployment
+Pull the target release, rebuild static + server bundles, run the idempotent `pnpm db:migrate` step, re-apply directory ownership, and restart `specloop`.
+> TIP: If fronted by Cloudflare Tunnel or a CDN/reverse proxy, ensure `/` and `index.html` bypass edge caching (or purge cache after restarting) so browsers load the newly fingerprinted JS bundle immediately.
+**Backup SQLite, rebuild, migrate & restart**
+```bash
+cd /opt/spec-loop
+# Optional hot backup (requires sqlite3 CLI on host)
+sqlite3 ./data/specloop.db ".backup './data/specloop.bak-$(date +%F-%H%M).db'"
+git pull
+pnpm install --frozen-lockfile
+pnpm build
+pnpm db:migrate
+chown -R specloop:specloop /opt/spec-loop
+systemctl restart specloop
+node -p "require('./package.json').version" && curl -fsS http://127.0.0.1:3000/api/v1/health
+```
+
+#### 05 · WEBHOOK INTEGRATIONS — Webhook Integrations: IM Bots, Stage 5 Deploy Triggers & Inbound Callbacks
+Connect SpecLoop to chat channels, deployment servers, and CI/CD pipelines with zero server-hosted Git write keys: Outbound IM bots broadcast stage alerts, Stage 5 Deploy Triggers launch updates on 2-step confirmation, and Inbound Release Webhooks flip tasks live.
+
+##### Three Webhook Mechanisms at a Glance
+SpecLoop separates webhooks into three clear roles: (1) **IM Notification Bot** (outbound `SpecLoop -> Chat` for 8 stage events), (2) **Outbound Auto-Release Deploy Trigger** (outbound `SpecLoop -> Server/CI` fired strictly when PM/QA/Owner confirms the Stage 5 2-step launch dialog), and (3) **Inbound Release Webhook** (inbound `Server/CI/Git -> SpecLoop` marking tasks `released`).
+> WARNING: Do NOT bind a GitLab/GitHub Push Hook directly to the Inbound Release Webhook when using Stage 5 Outbound Deploy Trigger—otherwise pushing to `release` marks the task `released` immediately before PM/QA clicks final confirmation. Let your deploy script or CI call back `callbackUrl` instead.
+
+##### IM Notification Bot (7 Platforms + Generic JSON)
+Configure one adaptive bot per project in **Project Settings -> Webhook Integrations**. Supports `Slack`, `Discord`, `Telegram` (Bot Token + Chat ID + optional Topic ID), `Feishu / Lark`, `DingTalk`, `WeCom`, and `Generic JSON`. Subscribe selectively to `prd_finalized`, `design_ready`, `submitted_to_qa`, `qa_rejected`, `qa_approved_for_release`, `release_branch_ready`, `release_triggered`, and `release_deployed`. Credentials are redacted for non-owners.
+> TIP: Feishu and DingTalk cards automatically carry the `[SpecLoop]` prefix so custom-keyword security rules pass out of the box. Generic webhooks sign `${timestamp}.${rawBody}` with HMAC-SHA256 in `X-SpecLoop-Signature-256`.
+**Generic IM JSON payload (for n8n / Zapier / Teams / custom relays)**
+```
+POST https://hooks.example.com/specloop
+X-SpecLoop-Event: release_branch_ready
+X-SpecLoop-Timestamp: 1764748800
+X-SpecLoop-Signature-256: sha256=<hmac_hex>
+
+{
+  "source": "specloop",
+  "eventType": "release_branch_ready",
+  "projectId": "PROJ-101",
+  "taskId": "TASK-202",
+  "stage": "ready_to_release",
+  "title": "[SpecLoop] Release Branch Ready · Awaiting Final Launch",
+  "taskUrl": "https://specloop.example.com/tasks/TASK-202"
+}
+```
+
+##### Outbound Auto-Release Deploy Trigger (Stage 5 Final Launch)
+Once dev updates the target release branch locally and clicks **Release Branch Ready · Notify PM & QA** (`POST /api/v1/tasks/:id/release-branch-ready`), PM / QA / Owner confirms the Stage 5 2-step modal (`POST /api/v1/tasks/:id/trigger-release`) to dispatch one of four native protocols. Use **Test Connectivity** in Project Settings to verify reachability without starting a production deploy.
+###### Generic Webhook + Deploy Key (Self-Hosted / No CI)
+Suitable for cloud VMs, corporate intranet hosts, or **Linux / macOS / Windows** servers without a CI runner (zero SSH write keys in external CI Secrets). SpecLoop does **not** bundle a remote deploy daemon: `http://127.0.0.1:9002/specloop-deploy` below is the default loopback endpoint of our zero-dependency reference receiver [specloop-deploy-agent.mjs](https://github.com/balmjs/spec-loop/blob/main/examples/specloop-deploy-agent.mjs) (customizable via `DEPLOY_HOST`/`DEPLOY_PORT`/`DEPLOY_PATH`, or see full recipes in [WEBHOOKS.md](https://github.com/balmjs/spec-loop/blob/main/docs/WEBHOOKS.md)). Reply synchronously with `{"status":"deployed"}` or return `202` and POST `callbackUrl` once updated.
+> TIP: For `127.0.0.1` or private LAN receivers, set `ALLOW_PRIVATE_WEBHOOKS=true` in `.env` and restart. Inside Docker, reach the host via `host.docker.internal` with `extra_hosts: ["host.docker.internal:host-gateway"]`.
+**Step 1 · Bind a read-only Deploy Key on the target server**
+```bash
+ssh-keygen -t ed25519 -f ~/.ssh/deploy_web_app -N ""
+# Add ~/.ssh/deploy_web_app.pub to GitLab/GitHub Deploy Keys (read-only!)
+GIT_SSH_COMMAND="ssh -i ~/.ssh/deploy_web_app -o IdentitiesOnly=yes" \
+  git clone git@git.example.com:team/web-app.git /var/www/web-app
+cd /var/www/web-app && git config core.sshCommand "ssh -i ~/.ssh/deploy_web_app -o IdentitiesOnly=yes"
+```
+**Step 2 (Option A) · Download & start the official Node.js receiver (>= 20)**
+```bash
+mkdir -p /opt/specloop-deploy-agent && cd /opt/specloop-deploy-agent
+curl -fsSL https://raw.githubusercontent.com/balmjs/spec-loop/main/examples/specloop-deploy-agent.mjs -o specloop-deploy-agent.mjs
+
+export DEPLOY_SIGNING_SECRET="$(openssl rand -hex 32)"
+export DEPLOY_REPOS_JSON='{"web-app":{"dir":"/var/www/web-app","previewUrl":"https://app.example.com","buildCmd":""}}'
+# Default listener: http://127.0.0.1:9002/specloop-deploy (override via DEPLOY_HOST / DEPLOY_PORT)
+node specloop-deploy-agent.mjs
+```
+**Step 2 (Option B) · AI prompt to generate a Python / Go / Docker / Windows receiver**
+```
+Implement a production-hardened HTTP webhook receiver for SpecLoop Stage 5 Generic Deploy Trigger in [Node.js / Python FastAPI / Go / Docker] for [Linux systemd / macOS / Windows]:
+1. Listen on POST /specloop-deploy (env DEPLOY_HOST/DEPLOY_PORT, default 127.0.0.1:9002), cap body at 1 MB, and handle invalid JSON safely.
+2. Verify X-SpecLoop-Signature-256 (sha256=<hex> HMAC-SHA256 over "${X-SpecLoop-Timestamp}.${rawBody}" with DEPLOY_SIGNING_SECRET, constant-time) and reject timestamps skewed > 300s.
+3. On event === "release.test", return HTTP 200 {"ok":true} without deploying.
+4. On event === "release.trigger", validate branch regex (no shell chars, no "..", no leading "-"), match repoName against a local allowlist, return HTTP 202 {"status":"accepted"}, run git fetch/checkout via argument arrays (no shell interpolation), run [YOUR BUILD/RESTART CMD], and POST {"provider":"custom-agent","branch","commit_sha","status":"deployed","environment_url","repo_url","repo_name"} to callbackUrl.
+```
+**Reference · Signed HTTP payload delivered on Stage 5 confirm (or release.test ping)**
+```
+POST http://127.0.0.1:9002/specloop-deploy
+X-SpecLoop-Event: release.trigger
+X-SpecLoop-Timestamp: 1764748800
+X-SpecLoop-Signature-256: sha256=<hmac_hex_over_${timestamp}.${rawBody}>
+
+{
+  "source": "specloop",
+  "event": "release.trigger",
+  "taskId": "TASK-101",
+  "branch": "release",
+  "repos": [{ "repoName": "web-app", "repoUrl": "git@git.example.com:team/web-app.git", "sourceBranch": "feat/v2", "targetBranch": "release" }],
+  "callbackUrl": "https://specloop.example.com/api/v1/webhooks/release/whsec_..."
+}
+```
+###### GitLab Pipeline Trigger (GitLab Runner)
+Create a **Pipeline Trigger Token** under GitLab `Settings -> CI/CD -> Pipeline trigger tokens` (trigger-only, zero Git write access). Guard the deploy job with `$CI_PIPELINE_SOURCE == "trigger"` so pushing `release` waits for Stage 5 confirmation.
+**.gitlab-ci.yml (trigger-gated production deploy + callback)**
+```
+deploy_production:
+  stage: deploy
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "trigger"'
+  script:
+    - pnpm install --frozen-lockfile && pnpm build
+    - rsync -az --delete dist/ deploy@prod.example.com:/var/www/web-app/
+    - |
+      if [ -n "$SPECLOOP_CALLBACK_URL" ]; then
+        curl -fsS -X POST "$SPECLOOP_CALLBACK_URL" \
+          -H "Content-Type: application/json" \
+          -d "{\"provider\":\"gitlab-ci\",\"branch\":\"$CI_COMMIT_REF_NAME\",\"commit_sha\":\"$CI_COMMIT_SHA\",\"status\":\"deployed\",\"environment_url\":\"https://app.example.com\"}"
+      fi
+```
+###### GitHub Actions (workflow / dispatch)
+Use a Fine-Grained PAT scoped strictly to `Actions: Read & Write` (no `Contents` write permission). Choose `workflow_dispatch` for branch-scoped workflow runs, or `repository_dispatch` when an ops hub needs the full `repos[]` array in `github.event.client_payload`.
+**.github/workflows/deploy.yml (workflow_dispatch + callback)**
+```
+name: Production Release (SpecLoop)
+on:
+  workflow_dispatch:
+    inputs:
+      specloop_task_id: { required: false, type: string }
+      specloop_callback_url: { required: false, type: string }
+      specloop_triggered_by: { required: false, type: string }
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "Run build & deploy steps"
+      - if: ${{ inputs.specloop_callback_url != '' }}
+        env:
+          CALLBACK_URL: ${{ inputs.specloop_callback_url }}
+        run: |
+          curl -fsS -X POST "$CALLBACK_URL" \
+            -H "Content-Type: application/json" \
+            -d "{\"provider\":\"github-actions\",\"branch\":\"${GITHUB_REF_NAME}\",\"commit_sha\":\"${GITHUB_SHA}\",\"status\":\"deployed\",\"environment_url\":\"https://app.example.com\"}"
+```
+
+##### Inbound Release Webhook (Org-Wide Global vs Project-Scoped)
+Enable an admin-managed global org webhook once (`/api/v1/webhooks/release/global` with `X-Hub-Signature-256`, `X-Gitlab-Token`, or `Bearer` auth) to route across all projects by normalized `repo_url` (`https://`, `ssh://`, and `git@` all match identically) + `target_branch`, or use the project-scoped URL (`/api/v1/webhooks/release/<whsec_...>`). Multi-repo tasks turn green only once every bound repo reports `released`.
+**CI / deploy agent release callback example**
+```bash
+curl -fsS -X POST "https://specloop.example.com/api/v1/webhooks/release/global" \
+  -H "Content-Type: application/json" \
+  -H "X-Gitlab-Token: $SPECLOOP_GLOBAL_WEBHOOK_SECRET" \
+  -d '{"provider":"gitlab-ci","repo_url":"https://git.example.com/team/web-app","branch":"release","commit_sha":"a1b2c3d4","status":"deployed","environment_url":"https://app.example.com"}'
+```
+
+#### 06 · ENV REFERENCE — Complete Environment Variables Reference (.env.example)
+Full configuration matrix covering all 27 variables supported by SpecLoop across Docker Compose, Cloudflare Workers, and Linux systemd. Variables marked Secret should be stored via wrangler secret put on Cloudflare Workers.
+
+##### Core Runtime & Base URL
+In `docker-compose.ghcr.yml`, `docker-compose.yml`, and `specloop.service`, `NODE_ENV`, `RUNTIME`, `PORT`, and `DATA_DIR` are automatically pinned for production—only `APP_BASE_URL` needs editing.
+| Variable | Scope | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `APP_BASE_URL` (Required) | All | `http://localhost:8080` | Exact public origin (`https://...`, no trailing slash) used for `Secure` cookies, Magic Links, and Webhook URLs. |
+| `NODE_ENV` | All | `development / production` | Runtime environment (`production` enforces production cookie & caching behavior; auto-pinned in Docker/systemd). |
+| `RUNTIME` | All | `node` | Runtime adapter: `node` (Docker / systemd) or `cloudflare` (Workers + D1 + R2). |
+| `PORT` | Docker / systemd | `3000` | Internal HTTP port bound by the Node.js server. |
+| `DATA_DIR` | Docker / systemd | `./data` | Persistent host/container directory for `specloop.db` and `uploads/` (locked to `/app/data` in Docker). |
+
+##### Passwordless Auth, Security & Workspace Policy
+Controls login eligibility, system admins, session lifetime, inbox polling, and outbound/inbound webhook security.
+| Variable | Scope | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `AUTH_JWT_SECRET` (Required, Secret) | All | `dev fallback` | High-entropy 64-char hex secret (`openssl rand -hex 32`) signing HttpOnly sessions and PageSpec PATs. |
+| `AUTH_EMAIL_FROM` | All | `SpecLoop <noreply@specloop.local>` | Verified sender address for OTP / Magic Link emails (e.g. `SpecLoop <noreply@auth.example.com>`). |
+| `AUTH_ALLOWED_EMAILS` | All | `*` | Comma-separated exact emails, `@domain` suffixes, `*`, or `none`/empty string (disables wildcard baseline so only `/users` directory members, `ADMIN_GRANTS`, and invited project collaborators can sign in). |
+| `ADMIN_GRANTS` | All | `(empty)` | Comma-separated root administrator email(s) locked via env (`ENV LOCKED`): full `/admin` and `/users` governance, cannot be disabled, demoted, or deleted in UI. |
+| `PROJECT_CREATION_POLICY` | All | `members` | `members` (whitelisted members + admins can create projects) or `admins_only` (system admins only). |
+| `AUTH_OTP_TTL_SECONDS` | All | `600` | Expiration window in seconds for 6-digit login OTPs and Magic Links (minimum `60`). |
+| `AUTH_SESSION_TTL_DAYS` | All | `7` | HttpOnly login session lifetime in days (minimum `1`). |
+| `NOTIFICATION_POLL_ENABLED` | All | `false` | Enable background inbox polling (`false` preserves Cloudflare 100k/day quota; on-demand refresh always stays active). |
+| `NOTIFICATION_POLL_INTERVAL_SECONDS` | All | `30` | Polling interval in seconds when enabled (clamped `>= 10`; `0` disables). |
+| `ALLOW_PRIVATE_WEBHOOKS` | Docker / systemd | `false` | Outbound webhook SSRF guard (covers IM bots and Stage 5 Deploy Triggers): blocks private/loopback IPs by default. Set `true` only on trusted intranets to reach internal IM bots, `n8n`, or loopback/LAN deploy receivers. |
+| `GLOBAL_RELEASE_WEBHOOK_SECRET` (Secret) | All | `(auto in DB)` | Optional static secret for `/api/v1/webhooks/release/global`. Leave blank to auto-generate and rotate in `/admin`. |
+
+##### Login Email Delivery (Resend / Intranet SMTP)
+Email is only sent for passwordless login codes. Leave both Resend and SMTP blank (or set `MAIL_PROVIDER=console`) to print 6-digit OTPs directly in server logs.
+| Variable | Scope | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `MAIL_PROVIDER` | All | `auto` | `auto` \| `resend` \| `smtp` (Docker/Node only) \| `console` (log OTP to terminal/container logs). |
+| `RESEND_API_KEY` (Secret) | All | `(empty)` | Resend HTTPS API key (`re_...`) for public internet deployments. |
+| `SMTP_HOST` | Docker / systemd | `(empty)` | Corporate intranet SMTP server hostname (e.g. `smtp.exmail.qq.com`). |
+| `SMTP_PORT` | Docker / systemd | `465` | SMTP port (`465` for implicit TLS, `587` for STARTTLS). |
+| `SMTP_SECURE` | Docker / systemd | `true` | `true` for TLS on port `465`, `false` for STARTTLS on port `587`. |
+| `SMTP_USER` | Docker / systemd | `(empty)` | SMTP login account / sender mailbox. |
+| `SMTP_PASS` (Secret) | Docker / systemd | `(empty)` | SMTP password or app-specific authorization code. |
+
+##### OpenAI-Compatible LLM Gateway
+Connect any public API (OpenAI, DeepSeek, OpenRouter, OneAPI, LiteLLM) or private intranet inference server (`Ollama`, `vLLM`).
+| Variable | Scope | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `LLM_BASE_URL` (Required) | All | `(empty)` | OpenAI-compatible base URL without trailing `/chat/completions` (e.g. `https://api.openai.com/v1`). |
+| `LLM_API_KEY` (Secret) | All | `(empty)` | Gateway API key (leave empty for unauthenticated intranet `Ollama` / `vLLM`). |
+| `LLM_DEFAULT_MODEL` | All | `(first discovered)` | Default model ID (pick a vision-capable multimodal model for Stage 2 design audits). |
+| `LLM_MODELS` | All | `(auto via /models)` | Optional comma-separated model allowlist. Overrides `GET /models` auto-discovery and locks selectable models. |
+
+### Privacy Policy for PageSpec (Last Updated: November 29, 2026)
+PageSpec does NOT collect, sell, track, or transmit any personal data, browsing history, authentication cookies, or document content to any developer-operated servers or third-party analytics services.
+
+#### 1. 100% Local Offline Architecture
+- **Local Browser Execution**: All PRD extraction, HD artboard recovery, Markdown conversion, section trimming, and incremental diff calculation execute strictly inside your local browser.
+- **Zero Telemetry or Ads**: PageSpec embeds zero analytics SDKs, crash trackers, or background telemetry beacons.
+- **Zero External LLM Calls**: PageSpec never uploads your specifications or source code to external AI providers. Extracted files are written directly to your selected local project folder.
+- **No Unprompted Page Instrumentation**: PageSpec never hooks window.fetch or console.error during normal browsing. Main-world inspection runs strictly on demand when you explicitly scan an API documentation tab, extract an Axure interactive prototype PRD, or actively use the optional QA Companion tab.
+- **Opt-In Self-Hosted SpecLoop Sync**: Only when you explicitly configure your own SpecLoop server URL, authorize a Personal Access Token (PAT), and opt in to syncing a task or submitting a QA bug report does PageSpec send the selected spec bundle or sanitized viewport diagnostics to that URL—never collecting cookies, request bodies, or Authorization headers.
+
+#### 2. Browser Permissions Justification
+- `activeTab`: Reads the active specification tab only when you explicitly invoke PageSpec, including user-initiated viewport region cropping for interactive design canvases/prototypes and QA viewport screenshots.
+- `scripting`: Runs on-demand page inspection strictly when scanning an OpenAPI/Swagger document, reading Axure prototype notes, or actively using the optional QA Companion.
+- `storage`: Stores local preferences (bound folder handle metadata, specs directory name, UI language, last active tab, and optional self-hosted SpecLoop server URL & PAT) inside chrome.storage.local.
+- `downloads`: Exports .zip, .specbundle.zip, or .md archives when direct File System Access is unavailable or not selected.
+- `webNavigation`: Enumerates nested iframe trees (such as Axure Cloud, prototype portals, online design boards, or corporate wikis) to locate the core specification frame.
+- `sidePanel`: Allows docking PageSpec in Chrome’s side panel (Firefox uses native sidebar_action) while reviewing specs or executing QA checks.
+- `host_permissions (<all_urls>)`: Required because enterprise PRD portals, design tools, and Swagger gateways run on arbitrary corporate and intranet domains.
+
+#### 3. Data Retention, Third-Party Websites & Open Source Auditability
+All preferences, directory handles, and optional self-hosted SpecLoop tokens remain exclusively on your device. You can disconnect local folders or self-hosted SpecLoop connections anytime in PageSpec Settings, or erase all extension storage permanently by uninstalling PageSpec.
+When localizing prototype images or design artboards during a user-initiated extraction, PageSpec fetches those media files directly from their original hosting servers using your existing browser session—never relaying or storing website authentication cookies.
+PageSpec is MIT-licensed and 100% auditable on GitHub. Use the official links below for source inspection or privacy inquiries:
+
+#### 4. Portal Website Analytics & Policy Updates
+While the PageSpec browser extension itself embeds zero telemetry or analytics, our public portal and sandbox websites (spec.balmjs.com and loop.balmjs.com) use cookieless, privacy-friendly aggregate pageview counters (insights.balmjs.com) without cross-site tracking, behavioral fingerprinting, or selling any visitor data.
+If PageSpec’s data practices change in a future release, we will update this Privacy Policy and its Last Updated date before submitting the new version to Chrome Web Store or Firefox Add-ons.
+
+---
+
+## 简体中文产品规格与私有化部署手册
+
+### PageSpec (v1.3 · MIT) — 专为 Cursor、Claude Code、Windsurf 与 Codex 打造的规范提取插件
+免后端、零 Token 复用浏览器登录态：穿透文档与原型（腾讯文档、企微文档、飞书、语雀、Confluence、Notion、Axure Cloud、Pixso、墨刀、Mockplus RP）、主流在线设计平台（Figma、蓝湖、MasterGo、Sketch、Zeplin、Mockplus、Pixso）与 Swagger 接口，直写 <项目根目录>/specs/{prd,design,api,qa}。
+- 跨域文档/原型批注双轨提取 + 国内外主流设计平台无损原图与 SVG 抓取
+- OpenAPI / Knife4j / Apifox 接口按需勾选与 $ref 递归打平
+- 重提自动生成 .diff.md 增量变更提示词 + 可视化噪音章节裁剪
+- **文档与原型 PRD 双轨穿透**: 穿透腾讯文档、企微文档、飞书、语雀、Confluence、Notion、Axure Cloud、Pixso 与墨刀，兼顾正文密度打分、原型交互批注提取与线框视觉快照落盘。
+- **主流在线设计平台无损提取**: 覆盖 Figma、Zeplin、Sketch、蓝湖、Mockplus、MasterGo 与 Pixso，零 Token 自动还原高清原图、SVG 矢量资源与标注色值，WebGL 画布同样稳定采集。
+- **智能增量 Diff 对比**: 需求或接口变更重提时自动对比本地旧版 Markdown，同级输出 <文档名>.diff.md 与一键增量修改 AI 提示词。
+- **Swagger 接口精准切片**: 按路径或 Tag 搜索勾选当前开发任务所需的接口子集，剔除 90% 无关上下文 Token 噪音。
+
+### SpecLoop (v1.3 · MIT) — 产 · 设 · 研 · 测 · 自动发布全链路 AI 任务闭环平台
+终结「只有开发用 AI」的产研断层：覆盖 AI 流式 PRD 追问定稿、设计师直传 PNG/JPG/SVG 或 PageSpec 同步与多模态视觉走查、多仓分支提测、100% 测试勾选放行门禁、七大平台群机器人通知、Stage 5 出站部署触发器与入站发布回执，原生双栖运行于 Cloudflare Workers 或内网 Docker SQLite。
+- Stage 2 双轨设计托管：支持 PageSpec 多平台抓取与设计师手动上传 PNG/JPG/SVG + AI 视觉走查
+- 项目级敏捷 ⇄ 合规职责分离（严禁自研自测）+ 厂商中立大模型网关与敏感信息掩码
+- 100% QA 门禁放行、PageSpec 实测视口抓虫包与 release 分支 Webhook 全自动上线
+- **五步多角色站内信驱动**: 串联 PM 追问式 PRD、设计师手动直传 PNG/JPG/SVG 或 PageSpec 同步与 AI 视觉走查、多仓提测、QA 100% 勾选门禁与自动化分支上线回执。
+- **Cloudflare ⇄ Docker 原生双栖**: 零改代码自由选择 Cloudflare Workers + D1 + R2 免费全栈托管，或单容器 Docker + SQLite 企业内网部署。
+- **七大 IM 群通知与双层发布 Webhook**: 原生内置飞书、企微、钉钉、Slack、Discord、Telegram 与通用 JSON Webhook 机器人（默认防 SSRF），支持 Stage 5 出站部署触发器与组织级/项目级发布回执。
+- **敏捷 ⇄ 合规双治理门禁**: 按项目自由切换敏捷协同或严格职责隔离（Compliance SoD，严禁开发自测放行），关键流转全程沉淀不可篡改审计日志。
+
+### 全场景私有化部署与自动发布接入指南
+同一套 SpecLoop 代码首选通过 Docker Compose（官方 GHCR 双架构预构建镜像）在企业自有服务器或内网一键私有化落地，亦支持零服务器成本托管于 Cloudflare Workers，或在无 Docker 传统 Linux 主机以 Node.js + systemd 原生守护运行，数分钟打通 PageSpec 与双层自动化分支上线回执。
+
+#### 01 · 个人与客户端接入 — 安装 PageSpec 并绑定本地 specs/ 工程目录
+PageSpec 默认 100% 纯本地离线工作，无需部署任何后端即可提取内网 PRD、原型批注（Axure Cloud / Pixso / 墨刀 / Mockplus RP）、主流在线设计稿（Figma / Zeplin / Sketch / 蓝湖 / Mockplus / MasterGo / Pixso）与 Swagger 接口；在 SpecLoop 中设计师也可直接上传 PNG / JPG / SVG 等设计资源。
+
+##### 通过浏览器商店或离线发布包安装
+推荐通过 [Chrome Web Store](https://chromewebstore.google.com/detail/pagespec-%E2%80%94-web-prd-design/bbfpjmdgmgdgiobkfbnnidjbgnbfaeco)（支持 Chrome / Edge / Brave 等 Chromium 浏览器）或 [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/page-spec/) 一键安装 **PageSpec**。若处于内网离线环境，可前往 [GitHub Releases](https://github.com/balmjs/page-spec/releases) 下载离线包（支持 **Linux / macOS / Windows**），解压 `page-spec-<version>-chrome.zip` 至固定本地目录，打开 `chrome://extensions/`（或 `edge://extensions/`），开启右上角 **开发者模式** 并点击 **加载已解压的扩展程序**。
+> TIP: 推荐优先使用浏览器应用商店一键安装以获得自动更新。若需离线测试 **Firefox** 压缩包，可解压 `page-spec-<version>-firefox.zip` 后在 `about:debugging#/runtime/this-firefox` 临时载入 `manifest.json`（临时加载会在浏览器重启后卸载）。
+
+##### 绑定项目根目录直喂 AI 编程助手
+首次选择本地代码仓根目录后，PageSpec 自动按 `specs/{prd,design,api,qa}` 分层落盘并就近保存高清图片资源，直接在 Cursor、Claude Code、Windsurf 或 Codex 中通过 `@specs` 引用。
+**specs/ 目录结构**
+```
+<项目根目录>/specs/
+  ├── prd/用户中心.md
+  ├── design/用户中心.md (+ ./assets/用户中心/design-001.png)
+  ├── api/用户中心.md
+  └── qa/用户中心-bugs.md   # 可选：从 SpecLoop 一键拉取测试打回包
+```
+
+##### 终端 CLI（pnpm pull）与只读 MCP Server
+在 **Linux / macOS / Windows** 终端或无头 IDE 助手（**Claude Code** / **Cursor** / **Codex**）中，可直接运行 SpecLoop 的零依赖 Node.js（`>= 20`）桥接脚本。登录 SpecLoop 后访问 `https://<你的-specloop-域名>/auth/extension-connect` 获取个人访问令牌（`slp_...`），或在任意任务的 Stage 3 面板点击 **CLI / MCP** 直接复制预填命令。
+**方式 A · 终端 CLI 拉取（在业务代码仓直接执行）**
+```bash
+SPECLOOP_URL=https://specloop.example.com \
+SPECLOOP_TOKEN=slp_your_token \
+  node /path/to/spec-loop/scripts/specloop-pull.mjs TASK-2026-1001 --out ./specs --qa-failures
+```
+**方式 B · 只读 stdio MCP Server 配置（Claude Code / Cursor / Codex）**
+```
+{
+  "mcpServers": {
+    "specloop": {
+      "command": "node",
+      "args": ["/path/to/spec-loop/scripts/specloop-mcp.mjs"],
+      "env": {
+        "SPECLOOP_URL": "https://specloop.example.com",
+        "SPECLOOP_TOKEN": "slp_your_token"
+      }
+    }
+  }
+}
+```
+
+#### 02 · DOCKER 企业私有化（推荐） — Docker Compose 单容器内网生产部署
+中小企业正式生产首选：PRD、设计稿、企业内网 SMTP 登录发码与私有 Ollama / vLLM 模型 100% 留存自有服务器 ./data 目录。官方 GHCR 多架构镜像（linux/amd64 + linux/arm64）零源码开箱即用。
+
+##### 选择启动方式并拉起容器
+优先使用 **官方 GHCR 预构建镜像**（零源码、2 分钟跑通，且 `1Panel` / `Coolify` / `Portainer` 等面板均可直接导入编排文件）；如需二次开发修改源码，可切换到源码构建。需配置企业内网 SMTP、私网 Webhook 或模型白名单请查看 [06 · 环境变量完整参考 →](#env-reference)。
+###### GHCR 官方镜像 (推荐)
+> WARNING: Linux 宿主机启动前必须将 `./data` 属主设为 `1000:1000`（对应容器内非 root 用户 `node`），否则初始化 SQLite 会报 `EACCES`。
+**1 · 创建目录并下载编排与环境模板**
+```bash
+mkdir -p /opt/spec-loop/data/uploads && cd /opt/spec-loop
+chown -R 1000:1000 ./data
+
+curl -fsSL https://raw.githubusercontent.com/balmjs/spec-loop/main/docker-compose.ghcr.yml -o docker-compose.yml
+curl -fsSL https://raw.githubusercontent.com/balmjs/spec-loop/main/.env.example -o .env
+```
+**2 · 填写 .env 核心生产配置**
+```dotenv
+APP_BASE_URL=https://specloop.example.com
+AUTH_JWT_SECRET=<使用_openssl_rand_-hex_32_生成>
+AUTH_EMAIL_FROM="SpecLoop <noreply@auth.example.com>"
+AUTH_ALLOWED_EMAILS=@example.com
+ADMIN_GRANTS=admin@example.com
+
+MAIL_PROVIDER=resend
+RESEND_API_KEY=<re_你的密钥>
+
+LLM_BASE_URL=https://api.openai.com/v1
+LLM_API_KEY=<sk_你的密钥>
+LLM_DEFAULT_MODEL=gpt-4o-mini
+```
+**3 · 拉取镜像、启动并健康检查**
+```bash
+docker compose pull
+docker compose up -d
+curl -fsS http://127.0.0.1:3000/api/v1/health
+```
+###### 源码现场构建
+> TIP: 若服务器内存 `<= 1 GB`，建议先开启 `2 GB` Swap 再执行 `--build`，避免编译 `better-sqlite3` 与 BalmJS 6 时内存不足。
+**1 · 拉取源码并初始化 .env 与目录权限**
+```bash
+git clone https://github.com/balmjs/spec-loop.git /opt/spec-loop
+cd /opt/spec-loop && cp .env.example .env
+mkdir -p ./data/uploads && chown -R 1000:1000 ./data
+```
+**2 · 构建启动并核验健康检查**
+```bash
+docker compose up -d --build
+curl -fsS http://127.0.0.1:3000/api/v1/health
+```
+
+##### 配置 HTTPS 入口
+默认仅绑定回环地址 `127.0.0.1:3000`，不对外暴露明文端口。按你的网络环境选择一种 HTTPS 接入方式：
+###### Cloudflare Tunnel (免开端口)
+在 **Cloudflare Zero Trust** 将公网域名（如 `specloop.example.com`）指向宿主机 `http://127.0.0.1:3000`（若 `cloudflared` 在同一 Docker 网络可指向 `http://specloop-app:3000`），宿主机防火墙无需放行 `3000` 端口。
+> TIP: 确保 `.env` 中 `APP_BASE_URL` 与 Tunnel 的 `https://` 域名严格一致，以保障 `Secure` HttpOnly Cookie 与 Magic Link 正常生效。
+###### Nginx 反向代理
+开启 HTTPS（保障浏览器本地目录直写 `specs/` API 可用），设置 `client_max_body_size 50m` 防高清画板上传报 413，并关闭 `proxy_buffering`、调高超时至 `300s` 防 AI 走查报 504。
+**nginx.conf**
+```nginx
+client_max_body_size 50m;
+
+location / {
+  proxy_pass http://127.0.0.1:3000;
+  proxy_http_version 1.1;
+  proxy_set_header Host $host;
+  proxy_set_header X-Real-IP $remote_addr;
+  proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+  proxy_set_header X-Forwarded-Proto $scheme;
+  proxy_buffering off;
+  proxy_cache off;
+  proxy_read_timeout 300s;
+}
+```
+
+##### 一键滚动升级与数据备份
+容器启动时会自动幂等执行 `schema.sql` 与全部增量列检查，无需人工运行 SQL 迁移脚本；建议大版本升级前先热备 SQLite。
+###### GHCR 镜像升级 (推荐)
+> WARNING: 务必使用 **`&&`**（切勿写成单个 `&`，否则 `pull` 进后台、`up -d` 仍用旧镜像启动）。若前置配置了 Cloudflare `Cache Everything`（`curl -I` 出现 `cf-cache-status: HIT`），请对 `index.html` 设置 Bypass cache 或升级后执行 **Purge Everything**。
+**热备 SQLite、拉取新镜像、重建并校验版本**
+```bash
+cd /opt/spec-loop
+# 可选：升级前热备 SQLite（需宿主机已安装 sqlite3 命令行工具）
+sqlite3 ./data/specloop.db ".backup './data/specloop.bak-$(date +%F-%H%M).db'"
+docker compose pull && docker compose up -d
+docker exec specloop-app node -p "require('./package.json').version"
+docker image prune -f
+```
+###### 源码构建升级
+> TIP: 如需升级到指定版本标签而非跟随 `main`，在重建前执行 `git fetch --tags && git checkout v1.3.0`。
+**热备 SQLite、拉取最新源码、重新构建并校验版本**
+```bash
+cd /opt/spec-loop
+# 可选：升级前热备 SQLite（需宿主机已安装 sqlite3 命令行工具）
+sqlite3 ./data/specloop.db ".backup './data/specloop.bak-$(date +%F-%H%M).db'"
+git pull
+docker compose up -d --build
+docker exec specloop-app node -p "require('./package.json').version"
+docker image prune -f
+```
+
+#### 03 · 零成本边缘全栈托管 — Cloudflare Workers + D1 + R2 免运维部署
+适合个人开发者与初创小团队快速上云：前端 BalmJS 6 静态资产由边缘节点直出且不计入每日 10 万次 Worker 请求额度，与 Hono /api/v1/* 同域运行、月度服务器成本 ¥0。
+
+##### 登录 Wrangler 并创建 D1 与 R2 资源
+本地开发环境（**Linux / macOS / Windows**）需 `Node.js >= 20`（推荐 `22`）与 `pnpm >= 9`。拉取代码、完成 Wrangler 授权并创建数据库与存储桶。
+> WARNING: 执行 `wrangler r2 bucket create` 前，需先在 Cloudflare 控制台左侧 **R2 Object Storage** 点击一次 **Enable R2**（免费额度内零费用）。
+**1 · 拉取仓库并登录 Wrangler**
+```bash
+git clone https://github.com/balmjs/spec-loop.git && cd spec-loop
+pnpm install --frozen-lockfile
+npx wrangler login
+```
+**2 · 创建 D1 数据库与 R2 存储桶**
+```bash
+npx wrangler d1 create specloop-db
+npx wrangler r2 bucket create specloop-assets
+```
+
+##### 配置 wrangler.toml 并初始化表结构
+将上一步返回的 `database_id` 填入 `wrangler.toml`，把 `APP_BASE_URL` 对齐线上 `https://` 域名，再初始化远程 D1 表结构。其余可选变量详见 [06 · 环境变量完整参考 →](#env-reference)。
+**wrangler.toml**
+```toml
+[[d1_databases]]
+binding = "DB"
+database_name = "specloop-db"
+database_id = "<替换为上一步输出的_database_id>"
+
+[vars]
+APP_BASE_URL = "https://specloop.example.com"
+AUTH_EMAIL_FROM = "SpecLoop <noreply@auth.example.com>"
+ADMIN_GRANTS = "admin@example.com"
+LLM_BASE_URL = "https://api.openai.com/v1"
+LLM_DEFAULT_MODEL = "gpt-4o-mini"
+```
+**初始化远程 D1 表结构**
+```bash
+npx wrangler d1 execute specloop-db --remote --file=./server/db/schema.sql
+```
+
+##### 写入加密密钥并一键部署
+通过 `wrangler secret put` 写入 JWT、Resend 与大模型密钥，随后执行 `pnpm cf:deploy` 发布上线。
+**1 · 写入加密 Secrets**
+```bash
+openssl rand -hex 32 | npx wrangler secret put AUTH_JWT_SECRET
+npx wrangler secret put RESEND_API_KEY
+npx wrangler secret put LLM_API_KEY
+```
+**2 · 构建并发布 Worker**
+```bash
+pnpm cf:deploy
+curl -fsS https://specloop.example.com/api/v1/health
+```
+
+##### 升级已有 Workers 与远程 D1 数据库
+跨版本升级时，请先保留本地 `wrangler.toml` 配置，按「**依次执行当前版本之后新增的全部 D1 增量迁移 → 再执行 `pnpm cf:deploy`**」的顺序操作（`001`：`v1.0.0` 之前；`002`：`v1.0.0 -> v1.1.0`；`003`：`v1.1.0 -> v1.2.0`；`004`：`v1.2.0 -> v1.3.0`），全程零停机。
+> WARNING: 切勿重复执行已应用过的迁移脚本（SQLite 会报重复列错误），且务必携带 `--remote`。跨多个版本升级（如 `v1.0.0 -> v1.3.0`）须按编号依次执行中间全部文件（先 `002`、`003` 再 `004`）。`v1.1.0+`、`v1.2.0+` 与 `v1.3.0+` 亦内置平时零开销的 D1 缺列自愈兜底。
+**1 · 暂存 wrangler.toml、拉取代码并安装依赖**
+```bash
+git stash push -m "local wrangler.toml" wrangler.toml
+git pull
+# 若从尚未同步上游的个人 Fork 部署，可直接拉取官方标签：
+# git pull https://github.com/balmjs/spec-loop.git v1.3.0
+git stash pop
+pnpm install --frozen-lockfile
+```
+**2 · 按编号依次执行新增远程 D1 迁移并重新部署**
+```bash
+# 示例：从 v1.0.0 跨 3 个版本升级至 v1.3.0，需依次执行 002、003 与 004
+npx wrangler d1 execute specloop-db --remote --file=./server/db/migrations/002_enhance_notifications.sql
+npx wrangler d1 execute specloop-db --remote --file=./server/db/migrations/003_user_directory.sql
+npx wrangler d1 execute specloop-db --remote --file=./server/db/migrations/004_workflow_closed_loop.sql
+
+pnpm cf:deploy
+curl -fsS https://specloop.example.com/api/v1/health
+```
+
+#### 04 · NODE.JS + SYSTEMD 部署 — 源码手动编译 + Linux systemd 原生守护部署（无 Docker 主机）
+适合禁止安装 Docker 的受管内网 Linux 虚拟机，以系统原生 systemd 单进程直接托管 BalmJS 6 静态资产、Hono API 与 SQLite WAL 数据库，零第三方进程管理器依赖且天然避免 SQLite 多进程锁库。
+
+##### 创建系统用户、全栈构建并初始化 SQLite
+服务器需 `Node.js >= 20`（推荐 `22`）、`pnpm >= 9`（推荐 `pnpm@12`）及 C++ 编译工具链（Ubuntu 为 `build-essential` + `python3`，供 `better-sqlite3` 编译）。编辑 `.env`（完整字段见 [06 · 环境变量完整参考 →](#env-reference)）后执行构建与建表。
+**1 · 创建专用系统用户并克隆仓库**
+```bash
+useradd --system --no-create-home --shell /usr/sbin/nologin specloop
+git clone https://github.com/balmjs/spec-loop.git /opt/spec-loop
+cd /opt/spec-loop && cp .env.example .env
+```
+**2 · 编译构建、初始化数据库并授权目录**
+```bash
+pnpm install --frozen-lockfile
+pnpm build
+pnpm db:migrate
+mkdir -p ./data/uploads && chown -R specloop:specloop /opt/spec-loop
+```
+
+##### 注册 specloop.service 并启用开机自启
+写入下方的 `systemd` 单元文件并启动服务。`Environment=` 会锁定生产环境变量，同时 `node-entry.js` 会自动加载 `WorkingDirectory/.env` 中的密钥与业务配置。
+> WARNING: 请确保宿主机防火墙**禁止公网直接访问 `3000` 端口**，统一通过第 02 节的 **Cloudflare Tunnel** 或 **HTTPS Nginx** 对外暴露。
+**/etc/systemd/system/specloop.service**
+```ini
+[Unit]
+Description=SpecLoop AI Delivery Platform
+After=network-online.target
+
+[Service]
+Type=simple
+User=specloop
+Group=specloop
+WorkingDirectory=/opt/spec-loop
+Environment=NODE_ENV=production
+Environment=RUNTIME=node
+Environment=PORT=3000
+Environment=DATA_DIR=/opt/spec-loop/data
+ExecStart=/usr/bin/node dist-server/node-entry.js
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target
+```
+**启用开机自启并核验健康检查**
+```bash
+systemctl daemon-reload
+systemctl enable --now specloop
+curl -fsS http://127.0.0.1:3000/api/v1/health
+```
+
+##### 升级 systemd 源码部署
+拉取目标版本代码、重新编译前后端、执行幂等的 `pnpm db:migrate`、修复目录属主并重启 `specloop` 服务即可。
+> TIP: 若前置接入了 Cloudflare Tunnel 或带缓存的反代/CDN，请确保 `/` 与 `index.html` 绕过边缘缓存（或重启后清理 CDN 缓存），避免浏览器继续加载旧版前端静态资源。
+**热备数据库、重新构建、迁移并重启**
+```bash
+cd /opt/spec-loop
+# 可选：升级前热备 SQLite（需宿主机已安装 sqlite3 命令行工具）
+sqlite3 ./data/specloop.db ".backup './data/specloop.bak-$(date +%F-%H%M).db'"
+git pull
+pnpm install --frozen-lockfile
+pnpm build
+pnpm db:migrate
+chown -R specloop:specloop /opt/spec-loop
+systemctl restart specloop
+node -p "require('./package.json').version" && curl -fsS http://127.0.0.1:3000/api/v1/health
+```
+
+#### 05 · WEBHOOK 外部集成与自动发布 — Webhook 外部集成全景：IM 群机器人、Stage 5 出站触发器与入站回执
+全程坚持零服务端 Git 写库私钥：用三套各司其职的 Webhook 分别打通团队群提醒、Stage 5 二次确认一键触发部署与上线自动回执点亮。
+
+##### 三套 Webhook 机制分工速览
+项目设置与管理后台共提供三类 Webhook：(1) **IM 群机器人通知**（出站 `SpecLoop -> 群聊`，实时推送 8 类流转事件）；(2) **出站自动发布触发器**（出站 `SpecLoop -> 服务器/CI`，仅当 Stage 5 二次确认点击最终发布时才发出签名部署指令）；(3) **入站 Release Webhook**（入站 `服务器/CI/Git -> SpecLoop`，接收部署成功回执将任务翻转为「已发布上线」）。
+> WARNING: 防抢跑提醒：启用了「出站自动发布触发器」后，切勿在 GitLab/GitHub 同分支再配一个 `Push Hook` 直接打到入站 Release Webhook——否则开发刚 `git push release` 任务就会抢先标绿，绕过 PM/QA 的最终发布确认。应只由部署脚本或 CI 在部署完成后回调 `callbackUrl`。
+
+##### IM 群机器人通知（7 大平台 + 通用 JSON）
+在「项目设置 -> Webhook 外部集成」中支持单槽自适应配置 `飞书 / Lark`、`钉钉`、`企业微信`、`Slack`、`Discord`、`Telegram`（Bot Token + Chat ID + 可选 Topic ID）与 `通用 JSON Webhook`。可按需勾选订阅 `prd_finalized`、`design_ready`、`submitted_to_qa`、`qa_rejected`、`qa_approved_for_release`、`release_branch_ready`、`release_triggered`、`release_deployed` 全部 8 个事件；非 Owner 成员自动隐藏令牌与密钥。
+> TIP: 飞书与钉钉推送自动携带 `[SpecLoop]` 前缀，可直接通过机器人「自定义关键词」校验；通用 JSON Webhook 支持通过 `X-SpecLoop-Signature-256` 对 `${timestamp}.${rawBody}` 做 HMAC-SHA256 验签。
+**通用 JSON Webhook 推送示例（适配 n8n / Zapier / Teams / 自定义中转）**
+```
+POST https://hooks.example.com/specloop
+X-SpecLoop-Event: release_branch_ready
+X-SpecLoop-Timestamp: 1764748800
+X-SpecLoop-Signature-256: sha256=<hmac_hex>
+
+{
+  "source": "specloop",
+  "eventType": "release_branch_ready",
+  "projectId": "PROJ-101",
+  "taskId": "TASK-202",
+  "stage": "ready_to_release",
+  "title": "[SpecLoop] 正式发布分支已备齐·待确认发版",
+  "taskUrl": "https://specloop.example.com/tasks/TASK-202"
+}
+```
+
+##### 出站自动发布触发器（Stage 5 最终发布按钮）
+开发在本地更新目标发布分支并点击「正式分支已准备完毕 · 通知 PM & QA」（`POST /api/v1/tasks/:id/release-branch-ready`）后，PM / QA / 负责人在 Stage 5 二次确认弹窗点击触发（`POST /api/v1/tasks/:id/trigger-release`），按所选协议向外发出部署指令。项目设置内提供只读「测试连通性」按钮，验证配置时不会误触发生产部署。
+###### 通用部署 Webhook + Deploy Key (自建主机 / 无 CI)
+适合无 CI Runner 的云服务器、企业内网主机或 **Linux / macOS / Windows** 自建服务器（外部 CI Secrets 零 SSH 写权限私钥）。SpecLoop **不内置**远程部署守护进程：下方 `http://127.0.0.1:9002/specloop-deploy` 是官方零依赖参考接收脚本 [specloop-deploy-agent.mjs](https://github.com/balmjs/spec-loop/blob/main/examples/specloop-deploy-agent.mjs) 的默认回环监听地址（可通过 `DEPLOY_HOST`/`DEPLOY_PORT`/`DEPLOY_PATH` 自定义，完整用例见 [WEBHOOKS.zh-CN.md](https://github.com/balmjs/spec-loop/blob/main/docs/WEBHOOKS.zh-CN.md)）。接收端可同步返回 `{"status":"deployed"}` 秒变绿，或先回 `202` 待部署完成后 POST 回调 `callbackUrl`。
+> TIP: 目标接收服务监听在 `127.0.0.1` 或局域网时，请在 `.env` 开启 `ALLOW_PRIVATE_WEBHOOKS=true` 并重启；若 SpecLoop 在 Docker 内访问宿主机，请通过 `host.docker.internal`（配合 `extra_hosts: ["host.docker.internal:host-gateway"]`）连接。
+**步骤 1 · 目标部署机绑定 GitLab / GitHub 只读 Deploy Key（零个人凭证）**
+```bash
+ssh-keygen -t ed25519 -f ~/.ssh/deploy_web_app -N ""
+# 将 ~/.ssh/deploy_web_app.pub 填到 GitLab/GitHub Deploy Keys（切勿勾写权限！）
+GIT_SSH_COMMAND="ssh -i ~/.ssh/deploy_web_app -o IdentitiesOnly=yes" \
+  git clone git@git.example.com:team/web-app.git /var/www/web-app
+cd /var/www/web-app && git config core.sshCommand "ssh -i ~/.ssh/deploy_web_app -o IdentitiesOnly=yes"
+```
+**步骤 2（方案 A）· 下载并启动官方 Node.js 参考接收脚本（>= 20）**
+```bash
+mkdir -p /opt/specloop-deploy-agent && cd /opt/specloop-deploy-agent
+curl -fsSL https://raw.githubusercontent.com/balmjs/spec-loop/main/examples/specloop-deploy-agent.mjs -o specloop-deploy-agent.mjs
+
+export DEPLOY_SIGNING_SECRET="$(openssl rand -hex 32)"
+export DEPLOY_REPOS_JSON='{"web-app":{"dir":"/var/www/web-app","previewUrl":"https://app.example.com","buildCmd":""}}'
+# 默认监听 http://127.0.0.1:9002/specloop-deploy（可通过 DEPLOY_HOST / DEPLOY_PORT 自定义）
+node specloop-deploy-agent.mjs
+```
+**步骤 2（方案 B）· AI 提示词：生成 Python / Go / Docker / Windows 自定义接收服务**
+```
+请用 [Node.js / Python FastAPI / Go / Docker] 实现面向 [Linux systemd / macOS / Windows] 的 SpecLoop Stage 5 通用部署 Webhook 接收服务：
+1. 监听 POST /specloop-deploy（环境变量 DEPLOY_HOST/DEPLOY_PORT，默认 127.0.0.1:9002），限制请求体 1 MB 并安全解析 JSON。
+2. 用 DEPLOY_SIGNING_SECRET 对 "${X-SpecLoop-Timestamp}.${rawBody}" 计算 HMAC-SHA256，常量时间比对 X-SpecLoop-Signature-256（sha256=<hex>），拒绝时间戳偏差 > 300 秒的请求。
+3. 当 event === "release.test" 时返回 HTTP 200 {"ok":true}，不执行部署。
+4. 当 event === "release.trigger" 时校验分支名正则（禁止 Shell 特殊字符、".." 及 "-" 开头），仅允许本地白名单中的 repoName，返回 HTTP 202 {"status":"accepted"}，用参数数组（禁止 Shell 拼接）执行 git fetch/checkout，运行 [填写你的构建与重启命令]，完成后向 callbackUrl POST {"provider":"custom-agent","branch","commit_sha","status":"deployed","environment_url","repo_url","repo_name"}。
+```
+**协议参考 · Stage 5 最终发布（或连通性测试）发出的带签 HTTP 载荷**
+```
+POST http://127.0.0.1:9002/specloop-deploy
+X-SpecLoop-Event: release.trigger
+X-SpecLoop-Timestamp: 1764748800
+X-SpecLoop-Signature-256: sha256=<对_${timestamp}.${rawBody}_计算的_hmac_hex>
+
+{
+  "source": "specloop",
+  "event": "release.trigger",
+  "taskId": "TASK-101",
+  "branch": "release",
+  "repos": [{ "repoName": "web-app", "repoUrl": "git@git.example.com:team/web-app.git", "sourceBranch": "feat/v2", "targetBranch": "release" }],
+  "callbackUrl": "https://specloop.example.com/api/v1/webhooks/release/whsec_..."
+}
+```
+###### GitLab Pipeline Trigger (GitLab Runner)
+在 GitLab 仓库 `Settings -> CI/CD -> Pipeline trigger tokens` 生成纯触发令牌（零写库权限）。在 `.gitlab-ci.yml` 中用 `$CI_PIPELINE_SOURCE == "trigger"` 锁住部署 Job，确保仅 Stage 5 二次确认时才执行发版。
+**.gitlab-ci.yml（仅 Trigger 触发部署 + 自动回调 SpecLoop）**
+```
+deploy_production:
+  stage: deploy
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "trigger"'
+  script:
+    - pnpm install --frozen-lockfile && pnpm build
+    - rsync -az --delete dist/ deploy@prod.example.com:/var/www/web-app/
+    - |
+      if [ -n "$SPECLOOP_CALLBACK_URL" ]; then
+        curl -fsS -X POST "$SPECLOOP_CALLBACK_URL" \
+          -H "Content-Type: application/json" \
+          -d "{\"provider\":\"gitlab-ci\",\"branch\":\"$CI_COMMIT_REF_NAME\",\"commit_sha\":\"$CI_COMMIT_SHA\",\"status\":\"deployed\",\"environment_url\":\"https://app.example.com\"}"
+      fi
+```
+###### GitHub Actions (workflow / dispatch)
+在 GitHub 生成 Fine-Grained Token，仅勾选目标仓库的 `Actions: Read & Write`（不给代码写权限）。单仓按分支部署选 `workflow_dispatch`，需要完整 `repos[]` 与发版备注做多仓编排时选 `repository_dispatch`。
+**.github/workflows/deploy.yml（workflow_dispatch + 回调示例）**
+```
+name: Production Release (SpecLoop)
+on:
+  workflow_dispatch:
+    inputs:
+      specloop_task_id: { required: false, type: string }
+      specloop_callback_url: { required: false, type: string }
+      specloop_triggered_by: { required: false, type: string }
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "在此执行打包与发布步骤"
+      - if: ${{ inputs.specloop_callback_url != '' }}
+        env:
+          CALLBACK_URL: ${{ inputs.specloop_callback_url }}
+        run: |
+          curl -fsS -X POST "$CALLBACK_URL" \
+            -H "Content-Type: application/json" \
+            -d "{\"provider\":\"github-actions\",\"branch\":\"${GITHUB_REF_NAME}\",\"commit_sha\":\"${GITHUB_SHA}\",\"status\":\"deployed\",\"environment_url\":\"https://app.example.com\"}"
+```
+
+##### 入站 Release Webhook（组织全局 vs 单项目专属）
+系统管理员可在 `/admin` 启用组织级全局 Webhook（`/api/v1/webhooks/release/global`，支持 `X-Hub-Signature-256`、`X-Gitlab-Token` 或 `Bearer` 鉴权，按归一化后的 `repo_url` + `target_branch` 跨项目路由，自动兼容 `https://`、`ssh://` 与 `git@` 地址），也可使用单项目专属回调地址（`/api/v1/webhooks/release/<whsec_...>`）。多仓任务需全部绑定仓库回执成功后才会点亮已上线。
+**CI / 部署脚本上线回调示例**
+```bash
+curl -fsS -X POST "https://specloop.example.com/api/v1/webhooks/release/global" \
+  -H "Content-Type: application/json" \
+  -H "X-Gitlab-Token: $SPECLOOP_GLOBAL_WEBHOOK_SECRET" \
+  -d '{"provider":"gitlab-ci","repo_url":"https://git.example.com/team/web-app","branch":"release","commit_sha":"a1b2c3d4","status":"deployed","environment_url":"https://app.example.com"}'
+```
+
+#### 06 · 环境变量完整参考 — 环境变量完整配置对照表（.env.example）
+完整收录 SpecLoop 全部 27 个可配置项（覆盖 Docker Compose、Cloudflare Workers 与 Linux systemd）。标注「密钥」的敏感项在 Cloudflare Workers 下须通过 wrangler secret put 写入，切勿明文写进 wrangler.toml。
+
+##### 基础运行底座
+在 `docker-compose.ghcr.yml`、`docker-compose.yml` 与 `specloop.service` 中，`NODE_ENV`、`RUNTIME`、`PORT` 和 `DATA_DIR` 均已锁定为生产值，日常只需修改 `APP_BASE_URL`。
+| 变量名 | 适用范围 | 默认值 | 用途说明 |
+| :--- | :--- | :--- | :--- |
+| `APP_BASE_URL` (必填) | 全平台 | `http://localhost:8080` | 浏览器实际访问的协议与域名（`https://...`，不带末尾斜杠），用于签发 `Secure` Cookie、Magic Link 与 Webhook 地址。 |
+| `NODE_ENV` | 全平台 | `development / production` | 运行环境标识（`production` 启用生产安全策略；Docker 与 systemd 模板已自动锁定）。 |
+| `RUNTIME` | 全平台 | `node` | 运行时适配器：`node`（Docker / systemd）或 `cloudflare`（Workers + D1 + R2）。 |
+| `PORT` | Docker / systemd | `3000` | Node.js 服务端内部监听端口。 |
+| `DATA_DIR` | Docker / systemd | `./data` | SQLite 数据库（`specloop.db`）与上传附件（`uploads/`）持久化目录（Docker 内锁定为 `/app/data`）。 |
+
+##### 无密码鉴权、安全与策略开关
+控制登录准入范围、系统管理员授权、会话有效期、站内信轮询与 Webhook 安全门禁。
+| 变量名 | 适用范围 | 默认值 | 用途说明 |
+| :--- | :--- | :--- | :--- |
+| `AUTH_JWT_SECRET` (必填, 密钥) | 全平台 | `开发默认串` | 用于签发 HttpOnly 登录 Cookie 与 PageSpec PAT 的 64 位高熵密钥（`openssl rand -hex 32` 生成）。 |
+| `AUTH_EMAIL_FROM` | 全平台 | `SpecLoop <noreply@specloop.local>` | 登录验证码与 Magic Link 发件人地址（如 `SpecLoop <noreply@auth.example.com>`）。 |
+| `AUTH_ALLOWED_EMAILS` | 全平台 | `*` | 逗号分隔的精确邮箱、`@企业域名` 后缀、`*`，或设为 `none`/空串关闭通配符基线（仅 `/users` 目录成员、`ADMIN_GRANTS` 与单项目受邀外部协作者可登录）。 |
+| `ADMIN_GRANTS` | 全平台 | `（空）` | 环境变量锁定的根超管邮箱列表（逗号分隔，`ENV LOCKED`）：拥有 `/admin` 与 `/users` 最高权限，不可在页面被停用、降权或删除。 |
+| `PROJECT_CREATION_POLICY` | 全平台 | `members` | 新建项目策略：`members`（白名单内部成员与超管均可建项目）或 `admins_only`（仅超管可建项目）。 |
+| `AUTH_OTP_TTL_SECONDS` | 全平台 | `600` | 6 位登录验证码与 Magic Link 的有效时长（秒，下限 `60`）。 |
+| `AUTH_SESSION_TTL_DAYS` | 全平台 | `7` | 登录态 Cookie 持久化天数（下限 `1`）。 |
+| `NOTIFICATION_POLL_ENABLED` | 全平台 | `false` | 站内信后台定时轮询开关（默认 `false` 防刷 Cloudflare 10 万次/天额度；关闭时仍保留首屏、切回前台与点开铃铛刷新）。 |
+| `NOTIFICATION_POLL_INTERVAL_SECONDS` | 全平台 | `30` | 开启轮询后的刷新间隔（秒，后端钳位 `>= 10`；设为 `0` 等价关闭）。 |
+| `ALLOW_PRIVATE_WEBHOOKS` | Docker / systemd | `false` | 出站 Webhook 安全开关（涵盖 IM 机器人与 Stage 5 出站部署触发器）：默认拦截私网/回环 IP 防 SSRF；仅纯内网对接内网机器人、`n8n` 或回环/局域网部署接收服务时设为 `true`。 |
+| `GLOBAL_RELEASE_WEBHOOK_SECRET` (密钥) | 全平台 | `（自动存库）` | 可选：静态锁定全局入站 `/api/v1/webhooks/release/global` 密钥；留空则自动存库并支持在 `/admin` 一键轮换。 |
+
+##### 登录验证码发信通道（Resend / 企业内网 SMTP）
+邮件通道仅在无密码登录时调用。未配 Resend 与 SMTP（或显式设 `MAIL_PROVIDER=console`）时，会自动降级在服务端日志打印 6 位验证码。
+| 变量名 | 适用范围 | 默认值 | 用途说明 |
+| :--- | :--- | :--- | :--- |
+| `MAIL_PROVIDER` | 全平台 | `auto` | 发信通道：`auto` \| `resend` \| `smtp`（仅 Docker/Node）\| `console`（终端/容器日志输出验证码）。 |
+| `RESEND_API_KEY` (密钥) | 全平台 | `（空）` | Resend HTTPS 发信密钥（`re_...`），公网部署首选。 |
+| `SMTP_HOST` | Docker / systemd | `（空）` | 企业内网 SMTP 服务器地址（如 `smtp.exmail.qq.com`）。 |
+| `SMTP_PORT` | Docker / systemd | `465` | SMTP 端口（隐式 TLS 常用 `465`，STARTTLS 常用 `587`）。 |
+| `SMTP_SECURE` | Docker / systemd | `true` | 端口 `465` 填 `true`，使用 STARTTLS（`587`）时填 `false`。 |
+| `SMTP_USER` | Docker / systemd | `（空）` | SMTP 发信认证账号 / 发件邮箱。 |
+| `SMTP_PASS` (密钥) | Docker / systemd | `（空）` | SMTP 登录密码或客户端专用授权码。 |
+
+##### 统一 OpenAI 兼容大模型网关
+支持任意公网 OpenAI 兼容接口（OpenAI / DeepSeek / OpenRouter / OneAPI / LiteLLM）或纯内网私有部署（`Ollama` / `vLLM`）。
+| 变量名 | 适用范围 | 默认值 | 用途说明 |
+| :--- | :--- | :--- | :--- |
+| `LLM_BASE_URL` (必填) | 全平台 | `（空）` | OpenAI 兼容 API 基地址（不带末尾 `/chat/completions`，如 `https://api.openai.com/v1`）。 |
+| `LLM_API_KEY` (密钥) | 全平台 | `（空）` | 大模型网关 API Key（内网免密 `Ollama` / `vLLM` 可留空）。 |
+| `LLM_DEFAULT_MODEL` | 全平台 | `（自动取首项）` | 默认模型 ID（如需使用 Stage 2 看图视觉走查，请选择支持图像输入的多模态模型）。 |
+| `LLM_MODELS` | 全平台 | `（自动探测 /models）` | 可选：逗号分隔的模型白名单；配置后覆盖自动探测结果，并限制后端仅允许调用白名单内模型。 |
+
+### PageSpec 浏览器扩展隐私政策 (最近更新：2026 年 11 月 29 日)
+PageSpec 承诺绝不收集、出售、追踪或向任何开发者服务器及第三方统计平台上传您的个人身份信息、浏览记录、登录 Cookie 或任何文档内容。
+
+#### 1. 100% 本地离线解析承诺
+- **纯本地运行**: 所有需求文档提取、高清设计原图下载、Markdown 转换、章节裁剪与增量 Diff 计算均在您的本地浏览器内离线完成。
+- **零统计遥测与零广告**: 插件不包含任何第三方统计分析 SDK、行为埋点或后台静默联网代码。
+- **零外部 AI 接口上传**: PageSpec 绝不会将您的内网文档发送至任何外部云端大模型，所有产物直接写入您授权的本地工程目录。
+- **日常浏览零脚本注入**: PageSpec 绝不在常规网页浏览时静默劫持 window.fetch 或 console.error。页面主世界探测仅在您主动扫描 OpenAPI 接口页、提取 Axure 交互原型或启用「实测伴侣」标签页时按需触发。
+- **克制型可选 SpecLoop 同步**: 仅当您主动配置团队自建的 SpecLoop 服务地址、授权个人访问令牌（PAT）并手动触发同步或提交实测抓虫记录时，插件才会将您选中的规格包或脱敏报错摘要发送至您指定的服务器（绝不采集请求体、Cookie 或 Authorization 头）。
+
+#### 2. 浏览器权限最小化用途说明
+- `activeTab`: 仅在您主动点击唤起插件时访问当前活动标签页，包括用户触发的设计画布/原型视口裁切与实测伴侣截屏。
+- `scripting`: 仅在您主动扫描 OpenAPI/Swagger 页面、提取 Axure 原型批注或启用实测抓虫伴侣时按需执行页面上下文嗅探，日常浏览零注入。
+- `storage`: 在本地设备 chrome.storage.local 中保存目录句柄元数据、自定义 specs 目录名、界面语言、上次停留标签页及可选的自建 SpecLoop 地址与令牌（PAT）。
+- `downloads`: 在不支持或未绑定本地目录直写的浏览器环境下提供 .zip、.specbundle.zip 或 .md 离线文件下载。
+- `webNavigation`: 枚举复杂文档与原型页（如嵌套 Axure Cloud、在线设计平台、内网 Wiki）的 iframe 层级，以定位核心需求正文框架。
+- `sidePanel`: 支持在 Chrome 侧边栏（Firefox 使用原生 sidebar_action）常驻打开 PageSpec 面板，方便对照文档与执行 QA 验收。
+- `host_permissions (<all_urls>)`: 由于各企业的 PRD 文档系统、设计平台与内网接口网关部署在任意自定义域名下，需此权限以在用户触发时读取图片与文档框架。
+
+#### 3. 数据留存、第三方站点与开源透明审计
+所有配置数据、目录授权与可选的自建 SpecLoop 令牌均严格保存在您的本地终端。您可随时在插件「设置」页解绑本地目录或断开 SpecLoop 连接，或直接卸载扩展以彻底清除全部本地存储数据。
+当您在提取原型图片或设计稿画板时，PageSpec 仅复用您当前浏览器的既有登录会话，直接从原图所在站点拉取资源落盘，绝不中转、收集或存储任何网站认证 Cookie。
+PageSpec 基于 MIT 协议完全开源，欢迎通过以下官方链接审查源码或反馈隐私问题：
+
+#### 4. 官网访问统计与政策更新说明
+PageSpec 浏览器扩展内部包含零遥测与零分析脚本；面向公开访问的官网与在线沙盘（spec.balmjs.com 与 loop.balmjs.com）仅采用无 Cookie 的轻量化聚合访问计数（insights.balmjs.com），不进行跨站追踪或向第三方共享、出售任何访客数据。
+若后续版本的数据处理实践发生实质性变更，我们将在向 Chrome Web Store 与 Firefox Add-ons 提交新版前同步更新本隐私政策及「最近更新」日期。

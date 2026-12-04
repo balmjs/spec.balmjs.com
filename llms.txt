@@ -1,0 +1,19 @@
+# BalmJS Spec (PageSpec & SpecLoop)
+
+> Spec-driven AI engineering suite by BalmJS (MIT open source). PageSpec is a 100% local, zero-token Chrome & Firefox extension that extracts web PRDs, prototypes, design artboards, and OpenAPI subsets into local `specs/` folders for Cursor, Claude Code, Windsurf, and Codex. SpecLoop is a self-hosted 5-stage PM · UI · DEV · QA · Auto-Release closed-loop platform running identically on Docker SQLite or Cloudflare Workers + D1 + R2.
+
+## Core Pages
+- [Portal Overview (EN)](https://spec.balmjs.com/): Product matrix, local `specs/` protocol, and architecture overview
+- [官网总览 (简体中文)](https://spec.balmjs.com/zh/): PageSpec 与 SpecLoop 中文产品说明
+- [Deployment & Release Automation Guide (EN)](https://spec.balmjs.com/docs): PageSpec install, CLI/MCP, Docker Compose, Cloudflare Workers, systemd, 7 IM bots, release webhooks, and 27 env vars
+- [私有化部署与自动发布指南 (中文)](https://spec.balmjs.com/zh/docs): 完整中文私有化部署文档
+- [Privacy Policy (EN)](https://spec.balmjs.com/privacy): Offline architecture & minimal browser permissions justification
+- [隐私政策与浏览器权限说明 (中文)](https://spec.balmjs.com/zh/privacy): 本地离线架构与浏览器最小权限说明
+
+## Official Links & Repositories
+- [PageSpec GitHub (MIT)](https://github.com/balmjs/page-spec)
+- [SpecLoop GitHub (MIT)](https://github.com/balmjs/spec-loop)
+- [Chrome Web Store](https://chromewebstore.google.com/detail/pagespec-%E2%80%94-web-prd-design/bbfpjmdgmgdgiobkfbnnidjbgnbfaeco)
+- [Firefox Add-ons (AMO)](https://addons.mozilla.org/en-US/firefox/addon/page-spec/)
+- [8-Persona Live Sandbox](https://loop.balmjs.com)
+- [Full Markdown Knowledge Base](https://spec.balmjs.com/llms-full.txt)
